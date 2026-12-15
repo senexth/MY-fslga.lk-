@@ -19,22 +19,46 @@ const groupActive = (children: { href: string }[] = []) => children.some((c) => 
         {
           navigation.map((item) =>
             item.children ? (
-              <li class="group relative">
-                <button
-                  type="button"
-                  class:list={[
-                    'nav-link flex items-center gap-1',
-                    groupActive(item.children) && 'nav-link-active',
-                  ]}
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                  data-dropdown-toggle
-                >
-                  {item.label}
-                  <svg class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
-                  </svg>
-                </button>
+              <li class="group relative flex items-center">
+                {item.href ? (
+                  <>
+                    <a
+                      href={item.href}
+                      class:list={['nav-link pr-1', isActive(item.href) && 'nav-link-active']}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                    <button
+                      type="button"
+                      class="-ml-1 rounded-md p-1.5 text-brand transition-colors hover:text-primary"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label={`${item.label} submenu`}
+                      data-dropdown-toggle
+                    >
+                      <svg class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                      </svg>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    class:list={[
+                      'nav-link flex items-center gap-1',
+                      groupActive(item.children) && 'nav-link-active',
+                    ]}
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    data-dropdown-toggle
+                  >
+                    {item.label}
+                    <svg class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                )}
                 <ul
                   class="invisible absolute left-0 top-full z-10 min-w-56 translate-y-1 rounded-b-md border-t-2 border-primary bg-white py-2 opacity-0 shadow-lg transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 data-[open]:visible data-[open]:translate-y-0 data-[open]:opacity-100"
                   data-dropdown-menu
@@ -94,7 +118,46 @@ const groupActive = (children: { href: string }[] = []) => children.some((c) => 
     <ul class="px-4 py-3 sm:px-6">
       {
         navigation.map((item) =>
-          item.children ? (
+          item.children && item.href ? (
+            <li>
+              <div class="flex items-center">
+                <a
+                  href={item.href}
+                  class:list={[
+                    'block flex-1 rounded-md px-3 py-3 font-semibold text-brand hover:bg-surface',
+                    isActive(item.href) && 'bg-surface',
+                  ]}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+                <button
+                  type="button"
+                  class="group ml-1 rounded-md p-3 text-brand hover:bg-surface"
+                  aria-expanded={isActive(item.href) ? 'true' : 'false'}
+                  aria-controls={`mobile-sub-${item.label.replace(/\W+/g, '-').toLowerCase()}`}
+                  aria-label={`${item.label} submenu`}
+                  data-mobile-sub
+                >
+                  <svg class="size-5 transition-transform group-aria-expanded:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+              <ul
+                id={`mobile-sub-${item.label.replace(/\W+/g, '-').toLowerCase()}`}
+                class:list={['mb-2 ml-3 border-l-2 border-surface pl-3', !isActive(item.href) && 'hidden']}
+              >
+                {item.children.map((child) => (
+                  <li>
+                    <a href={child.href} class="block rounded-md px-3 py-2.5 font-medium text-ink hover:bg-surface hover:text-brand">
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : item.children ? (
             <li>
               <details class="group" open={groupActive(item.children)}>
                 <summary
@@ -191,6 +254,24 @@ const groupActive = (children: { href: string }[] = []) => children.some((c) => 
     btn.parentElement?.addEventListener('mouseenter', () => btn.setAttribute('aria-expanded', 'true'));
     btn.parentElement?.addEventListener('mouseleave', () => {
       if (!menu?.hasAttribute('data-open')) btn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Mobile sub-menus for items whose label is also a link (e.g. About Us).
+  document.querySelectorAll<HTMLButtonElement>('[data-mobile-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      document.getElementById(btn.getAttribute('aria-controls')!)?.classList.toggle('hidden', !open);
+    });
+  });
+
+  // In-page links (e.g. /about-us/#our-team while on About Us): close the menus.
+  document.querySelectorAll<HTMLAnchorElement>('#mobile-menu a[href*="#"], [data-dropdown-menu] a[href*="#"]').forEach((a) => {
+    a.addEventListener('click', () => {
+      setMenu(false);
+      closeAll();
+      a.blur();
     });
   });
 

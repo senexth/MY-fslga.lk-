@@ -38,7 +38,17 @@ export interface NavItem {
 
 export const navigation: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'About Us', href: '/about-us/' },
+  {
+    // `href` + `children`: the label stays a link and a separate button opens the menu.
+    label: 'About Us',
+    href: '/about-us/',
+    children: [
+      { label: 'Who We Are', href: '/about-us/#who-we-are' },
+      { label: 'What We Do', href: '/about-us/#what-we-do' },
+      { label: 'Our Team', href: '/about-us/#our-team' },
+      { label: 'Our Partners', href: '/about-us/#our-partners' },
+    ],
+  },
   {
     label: 'Programs',
     children: [

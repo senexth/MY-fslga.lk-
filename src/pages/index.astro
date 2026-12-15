@@ -2,9 +2,11 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostGrid from '@/components/PostGrid.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
+import PartnerGrid from '@/components/PartnerGrid.astro';
 import { site } from '@/data/site';
 import { fallbackImage, formatDate, postExcerpt, postHref, postImage, postsIn } from '@/lib/posts';
-import { heroImage, mission, partners, vision } from '@/lib/home';
+import { heroImage, mission, vision } from '@/lib/home';
+import { partners } from '@/data/partners';
 
 const latestEvents = postsIn(['events', 'past-events']).slice(0, 3);
 const [lead, ...others] = postsIn(['featured']).slice(0, 4);
@@ -112,30 +114,7 @@ const btnPrimary = `${btn} bg-brand text-white hover:bg-primary focus-visible:ou
       <p class="text-sm font-semibold uppercase tracking-wider text-brand">Working together</p>
       <h2 id="partners-heading" class="mt-1 text-2xl font-bold text-primary sm:text-3xl">Our Partners</h2>
     </div>
-    <ul class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-      {
-        partners.map((p) => (
-          <li>
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noopener"
-              class="group flex aspect-square items-center justify-center rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              <img
-                src={p.logo}
-                alt={`${p.name} (opens in a new tab)`}
-                width="150"
-                height="150"
-                loading="lazy"
-                decoding="async"
-                class="max-h-full w-full object-contain opacity-70 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0"
-              />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="mt-10"><PartnerGrid partners={partners} /></div>
   </section>
 
   <!-- Featured -->

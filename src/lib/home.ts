@@ -42,24 +42,3 @@ export const heroImage = {
   height: 777,
 };
 
-/**
- * Partner names and links. The old page set the links with a script, in the
- * same order as the carousel; the logo files come from the carousel itself.
- */
-const PARTNERS = [
-  { name: 'UNDP', href: 'https://www.undp.org/' },
-  { name: 'ACTED', href: 'https://www.acted.org/en/' },
-  { name: 'Search for Common Ground', href: 'https://www.sfcg.org/sri-lanka/' },
-  { name: 'GIZ', href: 'https://www.giz.de/en/worldwide/353.html' },
-  { name: 'Federation of Canadian Municipalities', href: 'https://fcm.ca/en' },
-  { name: 'UCLG ASPAC', href: 'https://uclg-aspac.org/' },
-  { name: 'Commonwealth Local Government Forum', href: 'https://www.clgf.org.uk/' },
-  // The old site links this logo to IFES; kept as it was.
-  { name: 'IDP', href: 'https://www.ifes.org/sri-lanka' },
-];
-
-const logos = [...html.matchAll(/<img[^>]*class="swiper-slide-image"[^>]*src="([^"]+)"/g)].map((m) => m[1]);
-
-export const partners = PARTNERS.map((p, i) => ({ ...p, logo: logos[i] })).filter(
-  (p): p is (typeof PARTNERS)[number] & { logo: string } => Boolean(p.logo),
-);

@@ -4,7 +4,8 @@ import SocialIcon from './SocialIcon.astro';
 
 const year = new Date().getFullYear();
 const quickLinks = navigation.flatMap((item) =>
-  item.children ? item.children : [{ label: item.label, href: item.href! }],
+  // Items that are links themselves (About Us) appear once, not as their in-page sub-links.
+  item.href ? [{ label: item.label, href: item.href }] : (item.children ?? []),
 );
 ---
 

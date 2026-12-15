@@ -141,3 +141,10 @@
     @apply inline-flex items-center rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-primary;
   }
 }
+
+/* Smooth in-page scrolling (e.g. About Us section links), unless reduced motion is preferred */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
