@@ -1,6 +1,32 @@
 @import "tailwindcss";
 
-/* FSLGA theme tokens — fill in brand colours/fonts once taken from the live site */
+/* FSLGA brand tokens (taken from the live WordPress/Elementor site) */
 @theme {
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #4d0247; /* Elementor primary — deep purple */
+  --color-brand: #6f0d67;   /* menu link purple */
+  --color-ink: #4b4f58;     /* body text */
+  --color-surface: #eef0f6; /* page background */
+  --color-accent: #61ce70;  /* Elementor accent green */
+}
+
+@layer components {
+  .nav-link {
+    @apply relative rounded-md px-3 py-2 text-base font-semibold text-brand transition-colors hover:text-primary;
+  }
+
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-3 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-primary transition-transform;
+  }
+
+  .nav-link:hover::after,
+  .nav-link-active::after {
+    @apply scale-x-100;
+  }
+
+  .nav-link-active {
+    @apply text-primary;
+  }
 }
