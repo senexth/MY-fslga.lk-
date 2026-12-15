@@ -38,7 +38,15 @@ const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
         }
       </ol>
     </nav>
-    <h1 class="mt-4 max-w-4xl text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
+    <h1
+      class:list={[
+        'mt-4 max-w-4xl font-semibold leading-tight',
+        // Very long post titles would fill a phone screen at the normal size.
+        title.length > 90 ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-3xl sm:text-4xl',
+      ]}
+    >
+      {title}
+    </h1>
     {subtitle && <p class="mt-3 max-w-2xl text-white/80">{subtitle}</p>}
   </div>
 </section>

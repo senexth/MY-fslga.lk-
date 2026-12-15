@@ -30,11 +30,12 @@ const crumbs = [
   <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
     {
       page.total > 0 && (
-        <p class="mb-6 text-sm text-ink/70">
+        <p class="mb-6 text-sm text-ink/85">
           Showing {page.start + 1}–{page.end + 1} of {page.total}
         </p>
       )
     }
+    <h2 class="sr-only">{listing.title}{page.currentPage > 1 ? `, page ${page.currentPage}` : ''}</h2>
     <PostGrid posts={page.data} linkFiles={listing.linkFiles} emptyMessage={listing.emptyMessage} />
     <Pagination page={page} base={base} />
   </section>

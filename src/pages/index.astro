@@ -6,6 +6,7 @@ import PartnerGrid from '@/components/PartnerGrid.astro';
 import { site } from '@/data/site';
 import { fallbackImage, formatDate, postExcerpt, postHref, postImage, postsIn } from '@/lib/posts';
 import { heroImage, mission, vision } from '@/lib/home';
+import { responsiveImage } from '@/lib/images';
 import { partners } from '@/data/partners';
 
 const latestEvents = postsIn(['events', 'past-events']).slice(0, 3);
@@ -146,10 +147,13 @@ const organization = {
           <div class="mt-8 grid gap-6 lg:grid-cols-5">
             {(() => {
               const image = postImage(lead);
+              const sized = responsiveImage(image?.url ?? fallbackImage, 1024);
               return (
-                <article class="group relative overflow-hidden rounded-2xl bg-primary lg:col-span-3">
+                <article class="group relative overflow-hidden rounded-2xl bg-primary focus-within:ring-4 focus-within:ring-brand focus-within:ring-offset-2 lg:col-span-3">
                   <img
-                    src={image?.url ?? fallbackImage}
+                    src={sized.src}
+                    srcset={sized.srcset}
+                    sizes="(min-width: 1280px) 740px, (min-width: 1024px) 60vw, 100vw"
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -169,11 +173,14 @@ const organization = {
             <div class="flex flex-col gap-4 lg:col-span-2">
               {others.map((post) => {
                 const image = postImage(post);
+                const sized = responsiveImage(image?.url ?? fallbackImage, 300);
                 return (
                   <article class="group relative flex flex-1 gap-4 rounded-xl bg-surface p-3 transition hover:shadow-md focus-within:ring-2 focus-within:ring-brand">
                     <div class="w-28 shrink-0 overflow-hidden rounded-lg bg-white sm:w-36">
                       <img
-                        src={image?.url ?? fallbackImage}
+                        src={sized.src}
+                        srcset={sized.srcset}
+                        sizes="144px"
                         alt=""
                         loading="lazy"
                         decoding="async"
@@ -181,7 +188,7 @@ const organization = {
                       />
                     </div>
                     <div class="flex min-w-0 flex-col justify-center py-1">
-                      <time datetime={post.date} class="text-xs text-ink/70">{formatDate(post.date)}</time>
+                      <time datetime={post.date} class="text-xs text-ink/85">{formatDate(post.date)}</time>
                       <h3 class="mt-1 line-clamp-3 font-semibold leading-snug text-primary group-hover:text-brand">
                         <a href={postHref(post)} class="after:absolute after:inset-0 focus-visible:outline-none">{post.title}</a>
                       </h3>

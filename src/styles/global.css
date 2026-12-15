@@ -37,6 +37,8 @@
 @layer components {
   .wp-content {
     @apply text-base leading-relaxed text-ink;
+    /* Long URLs or run-together hashtags must not widen the page on phones. */
+    overflow-wrap: anywhere;
   }
 
   .wp-content > * + * {
@@ -77,7 +79,7 @@
   .wp-content figure { @apply mx-0; }
   .wp-content figcaption,
   .wp-content .wp-element-caption {
-    @apply mt-2 text-center text-sm text-ink/70;
+    @apply mt-2 text-center text-sm text-ink/85;
   }
   .wp-content .aligncenter,
   .wp-content .wp-block-image.aligncenter { @apply mx-auto text-center; }
@@ -115,6 +117,8 @@
   .wp-content table {
     @apply block w-full overflow-x-auto border-collapse text-sm sm:table;
   }
+  /* Wide tables scroll inside their own box instead of widening the page. */
+  .wp-content .wp-block-table { @apply max-w-full overflow-x-auto; }
   .wp-content th,
   .wp-content td { @apply border border-black/10 px-3 py-2 text-left align-top; }
   .wp-content th { @apply bg-surface font-semibold text-primary; }

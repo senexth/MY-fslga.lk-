@@ -2,6 +2,7 @@ import rawPosts from '@/data/posts.json';
 import rawCategories from '@/data/categories.json';
 import { listings, type Listing } from '@/data/listings';
 import { site } from '@/data/site';
+import { responsiveImage } from '@/lib/images';
 
 export interface Post {
   id: number;
@@ -33,7 +34,12 @@ export const RESERVED_SLUGS = ['about-us', 'contact-us', ...listings.map((l) => 
 /** Categories that say nothing about a post's topic (hidden in tags, ignored for "related"). */
 const GENERIC_CATEGORIES = new Set(['featured', 'programs', 'media', 'news']);
 
-export const posts: Post[] = (rawPosts as Post[]).slice().sort((a, b) => b.date.localeCompare(a.date));
+/** WordPress's sample post text: posts that still contain only this are placeholders, not content. */
+const isPlaceholder = (p: Post) => /Welcome to WordPress\. This is your first post/i.test(p.content);
+
+export const posts: Post[] = (rawPosts as Post[])
+  .filter((p) => !isPlaceholder(p))
+  .sort((a, b) => b.date.localeCompare(a.date));
 export const categories = rawCategories as Category[];
 
 const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
@@ -93,7 +99,29 @@ const stripTags = (html: string) =>
  * one-image gallery, one after another — merge those into a single grid.
  */
 export const postContent = (post: Post) =>
-  post.content.replace(/<\/figure>\s*<\/figure>\s*<figure class="wp-block-gallery[^"]*">/g, '</figure>');
+  post.content
+    .replace(/<\/figure>\s*<\/figure>\s*<figure class="wp-block-gallery[^"]*">/g, '</figure>')
+    // Empty tables and paragraphs left by the old editor render as stray boxes and gaps.
+    .replace(/<figure class="wp-block-table[^"]*">\s*<table[\s\S]*?<\/table>\s*<\/figure>/gi, (m) => (stripTags(m) ? m : ''))
+    .replace(/<p\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '')
+    // Empty anchors left behind by the old editor (no text, no link target).
+    .replace(/<a(?:\s+(?:id|name)="[^"]*")?\s*>\s*<\/a>/gi, '')
+    // Links pasted back to back (e.g. #Hashtag#Hashtag from Facebook) need a space to wrap.
+    .replace(/<\/a><a\s/gi, '</a> <a ')
+    // The page title is the only h1; headings inside the post start at h2.
+    .replace(/<(\/?)h1(\s|>)/gi, '<$1h2$2')
+    // Everything in a post sits below the page hero: lazy-load images and embeds.
+    .replace(/\sfetchpriority="high"/gi, '')
+    .replace(/<img\b(?![^>]*\sloading=)/gi, '<img loading="lazy"')
+    .replace(/<img\b(?![^>]*\sdecoding=)/gi, '<img decoding="async"')
+    .replace(/<iframe\b(?![^>]*\sloading=)/gi, '<iframe loading="lazy"')
+    // Images WordPress inserted without a srcset: offer its resized copies.
+    .replace(/<img\b(?![^>]*\ssrcset=)([^>]*?)\ssrc="(\/images\/[^"]+)"/gi, (tag, before: string, src: string) => {
+      const sized = responsiveImage(src, 1024);
+      return sized.srcset
+        ? `<img${before} src="${sized.src}" srcset="${sized.srcset}" sizes="(min-width: 960px) 832px, 100vw"`
+        : tag;
+    });
 
 export function postExcerpt(post: Post, max = 160) {
   let text = post.excerpt && !/[{}]/.test(post.excerpt) ? decodeEntities(post.excerpt) : stripTags(post.content);
