@@ -12,6 +12,7 @@ The live WordPress site is the design and content reference: match its content, 
 ## Commands
 - `pnpm dev` — dev server at http://localhost:4321
 - `pnpm build` — `astro check` + build; must pass with 0 errors before committing
+- `pnpm check:links` — after a build, report broken internal links in `dist/` (must be 0)
 - `pnpm export:wp` — re-pull WordPress content (only if the old site changes)
 
 ## Brand tokens (from the live site)
@@ -21,12 +22,15 @@ Use the Tailwind classes `text-primary`, `bg-brand`, `text-ink`, `bg-surface`, e
 
 ## Where things are
 - `src/data/site.ts` — site name, logo, contact details, social links, main navigation
-- `src/data/listings.ts` — listing pages ↔ WordPress categories
+- `src/data/listings.ts` — listing pages ↔ WordPress categories (also update the `/category/…` redirects in `vercel.json`)
+- `src/data/team.ts` / `partners.ts` — staff + board, partner logos (hand-maintained)
 - `src/data/posts.json` / `pages.json` / `categories.json` — exported WordPress content (generated, don't hand-edit)
-- `src/lib/posts.ts` — helpers: `posts`, `postsIn(cats)`, `postImage`, `postExcerpt`, `postHref`, `formatDate`, `postContent`…
-- `src/layouts/BaseLayout.astro` — wrap every page; props `title`, `description`, `image`
-- `src/components/` — Header, Footer, PageHero (banner + breadcrumb), PostCard, PostGrid, Pagination, ListingPage
-- `src/pages/[slug].astro` — one page per post at the WordPress URL; listing pages in `src/pages/<slug>/[...page].astro`
+- `src/lib/posts.ts` — helpers: `posts`, `postsIn(cats)`, `postImage`, `postExcerpt`, `postHref`, `formatDate`, `postContent` (cleans WordPress HTML), `postMeta` (unique title/description)…
+- `src/lib/images.ts` — `responsiveImage(url, minWidth)`: WordPress's resized copies as `src` + `srcset` (originals are often multi-MB)
+- `src/lib/home.ts` / `about.ts` — Home / About Us text read from `pages.json`
+- `src/layouts/BaseLayout.astro` — wrap every page; props `title`, `description`, `image`, `noindex`; `slot="head"` for extra head tags
+- `src/components/` — Header, Footer, PageHero (banner + breadcrumb), PostCard, PostGrid, Pagination, ListingPage, PartnerGrid, SocialIcon
+- `src/pages/[slug].astro` — one page per post at the WordPress URL; listing pages in `src/pages/<slug>/[...page].astro`; also `about-us.astro`, `contact-us.astro` (Web3Forms, `PUBLIC_WEB3FORMS_ACCESS_KEY`), `404.astro`, `sitemap.xml.ts`
 - `public/images/YYYY/MM/…` and `public/files/…` — media from wp-content/uploads (paths in JSON already point here)
 - `public/images/logo/fslga-logo.png` — site logo
 - `.wp-content` class in global.css styles WordPress post HTML
@@ -36,4 +40,4 @@ Use the Tailwind classes `text-primary`, `bg-brand`, `text-ink`, `bg-surface`, e
 - Content and images come from the JSON / `public/images` — don't hotlink fslga.lk.
 - Mobile-first, accessible (alt text, labels, focus styles), lazy-load images below the fold.
 - Reuse existing components and helpers before writing new ones.
-- Run `pnpm build` after changes and fix any errors.
+- Run `pnpm build && pnpm check:links` after changes and fix any errors.
