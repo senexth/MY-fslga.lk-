@@ -18,9 +18,28 @@ const names = {
 
 const btn = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2';
 const btnPrimary = `${btn} bg-brand text-white hover:bg-primary focus-visible:outline-brand`;
+const siteUrl = Astro.site ?? new URL(site.url);
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.fullName,
+  alternateName: site.name,
+  url: new URL('/', siteUrl).href,
+  logo: new URL(site.logo, siteUrl).href,
+  email: site.contact.email,
+  telephone: site.contact.phones[0],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '296/2C, Shanthi Mawatha',
+    addressLocality: 'Colombo 06',
+    addressCountry: 'LK',
+  },
+  sameAs: site.social.map((s) => s.href),
+};
 ---
 
 <BaseLayout description={site.description}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(organization)} />
   <!-- Hero -->
   <section class="relative overflow-hidden bg-gradient-to-br from-primary via-brand to-primary text-white">
     <div class="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-white/5" aria-hidden="true"></div>

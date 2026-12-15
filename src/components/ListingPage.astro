@@ -22,7 +22,10 @@ const crumbs = [
 ];
 ---
 
-<BaseLayout title={pageTitle} description={listing.description}>
+<BaseLayout
+  title={pageTitle}
+  description={page.currentPage > 1 ? `${listing.description} Page ${page.currentPage} of ${page.lastPage}.` : listing.description}
+>
   <PageHero title={listing.title} crumbs={crumbs} subtitle={page.currentPage === 1 ? listing.description : undefined} />
   <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
     {

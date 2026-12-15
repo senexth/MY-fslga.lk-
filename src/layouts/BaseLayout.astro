@@ -11,7 +11,8 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = site.description, image = site.logo, noindex = false } = Astro.props;
+const { title, image = site.logo, noindex = false } = Astro.props;
+const description = Astro.props.description?.trim() || site.description;
 
 const pageTitle = title ? `${title} – ${site.name}` : `${site.name} – ${site.fullName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
@@ -43,6 +44,7 @@ const ogImage = new URL(image, Astro.site ?? site.url).href;
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap"
     />
+    <slot name="head" />
   </head>
   <body class="flex min-h-dvh flex-col bg-surface font-sans text-[15px] text-ink antialiased">
     <a

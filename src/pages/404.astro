@@ -1,0 +1,44 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const links = [
+  { label: 'Home', href: '/', text: 'Back to the start' },
+  { label: 'Programs', href: '/ongoing-programs/', text: 'What we are working on' },
+  { label: 'Publications', href: '/publications/', text: 'Reports, plans and guidelines' },
+  { label: 'Contact Us', href: '/contact-us/', text: 'Get in touch with FSLGA' },
+];
+---
+
+<BaseLayout title="Page not found" description="The page you are looking for could not be found." noindex>
+  <section class="relative overflow-hidden bg-gradient-to-br from-primary via-brand to-primary text-white">
+    <div class="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-white/5" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
+      <p class="text-7xl font-bold text-white/30 sm:text-8xl" aria-hidden="true">404</p>
+      <h1 class="mt-4 text-3xl font-semibold sm:text-4xl">Page not found</h1>
+      <p class="mx-auto mt-4 max-w-xl text-white/80">
+        Sorry, we couldn't find that page. It may have moved when we updated our website. Try one of these instead:
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="group block h-full rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <span class="flex items-center justify-between text-lg font-semibold text-primary group-hover:text-brand">
+                {l.label}
+                <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+              <span class="mt-1 block text-sm">{l.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

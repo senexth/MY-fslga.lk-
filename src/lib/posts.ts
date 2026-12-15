@@ -144,3 +144,32 @@ export function assertNoSlugClashes() {
 }
 
 export const fallbackImage = site.logo;
+
+const countBy = (values: string[]) => values.reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<string, number>());
+const titleCounts = countBy(posts.map((p) => p.title.trim().toLowerCase()));
+const excerptCounts = countBy(posts.map((p) => postExcerpt(p, 155)));
+
+/**
+ * <title> and meta description for a post page, unique across the site:
+ * posts sharing a title get their program (or date) added, posts with no text (just a
+ * video or gallery) or a shared excerpt get a description built from the title.
+ */
+export function postMeta(post: Post) {
+  let title = post.title;
+  if ((titleCounts.get(post.title.trim().toLowerCase()) ?? 0) > 1) {
+    // Prefer the program/sub-category (e.g. "PMI WILL"), else the date.
+    const listingCats = listings.flatMap((l) => l.categories);
+    const specific = post.categories.find((c) => !GENERIC_CATEGORIES.has(c) && !listingCats.includes(c));
+    title = specific ? `${post.title} – ${categoryName(specific)}` : `${post.title} (${formatDate(post.date)})`;
+  }
+  const excerpt = postExcerpt(post, 155);
+  const listing = primaryListing(post);
+  let description = excerpt;
+  if (!excerpt) {
+    description = `${title} – ${listing ? `${listing.title} from` : 'from'} ${site.fullName} (${site.name}).`;
+  } else if ((excerptCounts.get(excerpt) ?? 0) > 1) {
+    description = postExcerpt(post, Math.max(60, 150 - title.length));
+    description = `${title}: ${description}`;
+  }
+  return { title, description };
+}

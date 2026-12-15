@@ -1,0 +1,128 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/wp-content/uploads/:file(.*\\.(?:pdf|docx?|xlsx?|pptx?|zip))",
+      "destination": "/files/:file",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/:file(.*)",
+      "destination": "/images/:file",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(acted|completed-programs|sprit|sscsl)",
+      "destination": "/completed-programs/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(dap-climate-change|fslga-academy|ongoing-programs|pmi-will|preparing-sri-lankas-local-governments-for-fiscal-transition|reduction-of-the-use|sdgs|ongoing-programs-ongoing-programs|strengthening-social-cohesion-providing-equitable-municipal-services-to-communities|undp|wings|women-in-governance-and-services|youth-climate-action-fund)",
+      "destination": "/ongoing-programs/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(downloads|publications)",
+      "destination": "/publications/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(events|future-events|past-events)",
+      "destination": "/events/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(newsletters)",
+      "destination": "/newsletter/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(photos)",
+      "destination": "/photos/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(press-releases)",
+      "destination": "/press-releases/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:parent*/:slug(videos)",
+      "destination": "/videos/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/feed",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/comments/feed",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-admin/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-login.php",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/xmlrpc.php",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/files/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    }
+  ]
+}

@@ -6,8 +6,8 @@ import PostCard from '@/components/PostCard.astro';
 import {
   assertNoSlugClashes,
   formatDate,
-  postExcerpt,
   postImage,
+  postMeta,
   postContent,
   postParam,
   postTags,
@@ -26,6 +26,7 @@ const listing = primaryListing(post);
 const tags = postTags(post);
 const image = postImage(post);
 const related = relatedPosts(post, 3);
+const meta = postMeta(post);
 
 // Show the featured image on top only if the content doesn't already contain it.
 const featured = post.featuredImage && !post.content.includes(post.featuredImage.url.replace(/\.[a-z]+$/i, ''))
@@ -38,7 +39,7 @@ const crumbs = [
 ];
 ---
 
-<BaseLayout title={post.title} description={postExcerpt(post, 155)} image={image?.url}>
+<BaseLayout title={meta.title} description={meta.description} image={image?.url}>
   <PageHero title={post.title} crumbs={crumbs} />
 
   <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
