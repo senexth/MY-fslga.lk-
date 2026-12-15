@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "export:wp": "node scripts/export-wp.mjs",
     "astro": "astro"
   },
   "dependencies": {
