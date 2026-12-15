@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* FSLGA theme tokens — fill in brand colours/fonts once taken from the live site */
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
