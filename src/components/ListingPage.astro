@@ -1,0 +1,38 @@
+---
+import type { Page } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import PostGrid from './PostGrid.astro';
+import Pagination from './Pagination.astro';
+import type { Listing } from '@/data/listings';
+import type { Post } from '@/lib/posts';
+
+interface Props {
+  listing: Listing;
+  page: Page<Post>;
+}
+
+const { listing, page } = Astro.props;
+const base = `/${listing.slug}/`;
+const pageTitle = page.currentPage > 1 ? `${listing.title} – Page ${page.currentPage}` : listing.title;
+const crumbs = [
+  ...(listing.section ? [{ label: listing.section }] : []),
+  page.currentPage > 1 ? { label: listing.title, href: base } : { label: listing.title },
+  ...(page.currentPage > 1 ? [{ label: `Page ${page.currentPage}` }] : []),
+];
+---
+
+<BaseLayout title={pageTitle} description={listing.description}>
+  <PageHero title={listing.title} crumbs={crumbs} subtitle={page.currentPage === 1 ? listing.description : undefined} />
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    {
+      page.total > 0 && (
+        <p class="mb-6 text-sm text-ink/70">
+          Showing {page.start + 1}–{page.end + 1} of {page.total}
+        </p>
+      )
+    }
+    <PostGrid posts={page.data} linkFiles={listing.linkFiles} emptyMessage={listing.emptyMessage} />
+    <Pagination page={page} base={base} />
+  </section>
+</BaseLayout>

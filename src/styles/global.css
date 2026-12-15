@@ -30,3 +30,114 @@
     @apply text-primary;
   }
 }
+
+/* ------------------------------------------------------------------
+   WordPress post content (HTML exported from the old site)
+   ------------------------------------------------------------------ */
+@layer components {
+  .wp-content {
+    @apply text-base leading-relaxed text-ink;
+  }
+
+  .wp-content > * + * {
+    @apply mt-5;
+  }
+
+  .wp-content h1,
+  .wp-content h2,
+  .wp-content h3,
+  .wp-content h4 {
+    @apply mt-8 font-semibold leading-snug text-primary;
+  }
+  .wp-content h1 { @apply text-3xl; }
+  .wp-content h2 { @apply text-2xl; }
+  .wp-content h3 { @apply text-xl; }
+  .wp-content h4 { @apply text-lg; }
+
+  .wp-content a {
+    @apply font-medium text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand;
+  }
+
+  .wp-content strong { @apply font-semibold text-ink; }
+
+  .wp-content ul { @apply list-disc space-y-1.5 pl-6; }
+  .wp-content ol { @apply list-decimal space-y-1.5 pl-6; }
+  .wp-content li::marker { @apply text-brand; }
+
+  .wp-content blockquote {
+    @apply border-l-4 border-brand bg-surface px-5 py-3 italic;
+  }
+
+  .wp-content hr { @apply my-8 border-surface; }
+
+  /* Images */
+  .wp-content img {
+    @apply h-auto max-w-full rounded-md;
+  }
+  .wp-content figure { @apply mx-0; }
+  .wp-content figcaption,
+  .wp-content .wp-element-caption {
+    @apply mt-2 text-center text-sm text-ink/70;
+  }
+  .wp-content .aligncenter,
+  .wp-content .wp-block-image.aligncenter { @apply mx-auto text-center; }
+  .wp-content .alignleft { @apply float-left mr-6 mb-4 max-w-1/2; }
+  .wp-content .alignright { @apply float-right ml-6 mb-4 max-w-1/2; }
+
+  /* Galleries */
+  .wp-content .wp-block-gallery {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+  }
+  .wp-content .wp-block-gallery > * + * { @apply mt-0; }
+  .wp-content .wp-block-gallery figure.wp-block-image {
+    @apply m-0 overflow-hidden rounded-md bg-surface;
+  }
+  .wp-content .wp-block-gallery.is-cropped figure.wp-block-image img {
+    @apply aspect-square size-full object-cover transition duration-300 hover:scale-105;
+  }
+  .wp-content .wp-block-gallery > figcaption { @apply col-span-full; }
+  /* A gallery with a single photo shows it full width, uncropped. */
+  .wp-content .wp-block-gallery:has(> figure.wp-block-image:only-of-type) {
+    @apply grid-cols-1;
+  }
+  .wp-content .wp-block-gallery.is-cropped figure.wp-block-image:only-of-type img {
+    @apply aspect-auto h-auto;
+  }
+
+  /* Video / iframe embeds */
+  .wp-content iframe {
+    @apply aspect-video h-auto w-full rounded-md;
+  }
+  .wp-content .wp-block-embed__wrapper,
+  .wp-content .ast-oembed-container { @apply w-full; }
+
+  /* Tables */
+  .wp-content table {
+    @apply block w-full overflow-x-auto border-collapse text-sm sm:table;
+  }
+  .wp-content th,
+  .wp-content td { @apply border border-black/10 px-3 py-2 text-left align-top; }
+  .wp-content th { @apply bg-surface font-semibold text-primary; }
+
+  /* File / PDF blocks */
+  .wp-content .wp-block-file {
+    @apply flex flex-wrap items-center gap-3 rounded-md bg-surface p-4;
+  }
+  .wp-content .wp-block-file > a:not(.wp-block-file__button) {
+    @apply flex-1 no-underline;
+  }
+  .wp-content .wp-block-file__embed {
+    @apply hidden;
+  }
+  @media (min-width: 768px) {
+    /* WordPress hides the PDF preview until its JS runs — show it on desktop. */
+    .wp-content .wp-block-file__embed[hidden],
+    .wp-content .wp-block-file__embed {
+      @apply mb-2 block h-[600px] w-full rounded border border-black/10 bg-white;
+    }
+  }
+  .wp-content .wp-block-file__button,
+  .wp-content .wp-element-button {
+    @apply inline-flex items-center rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-primary;
+  }
+}

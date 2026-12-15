@@ -1,0 +1,80 @@
+// Listing pages and the WordPress categories each one shows.
+// `section` is the menu group the page sits under (used for breadcrumbs).
+
+export interface Listing {
+  slug: string;
+  title: string;
+  section?: string;
+  description: string;
+  categories: string[];
+  /** Cards for posts that are just a file link straight to the file. */
+  linkFiles?: boolean;
+  emptyMessage?: string;
+}
+
+export const listings: Listing[] = [
+  {
+    slug: 'ongoing-programs',
+    title: 'Ongoing Programs',
+    section: 'Programs',
+    description: 'Programs FSLGA is currently running with local authorities and partners across Sri Lanka.',
+    categories: ['ongoing-programs'],
+  },
+  {
+    slug: 'completed-programs',
+    title: 'Completed Programs',
+    section: 'Programs',
+    description: 'Programs FSLGA has completed with local authorities and partners.',
+    categories: ['completed-programs'],
+  },
+  {
+    slug: 'publications',
+    title: 'Publications',
+    section: 'Resources',
+    description: 'Reports, plans, guidelines and other publications from FSLGA.',
+    categories: ['publications', 'downloads'],
+    linkFiles: true,
+  },
+  {
+    slug: 'events',
+    title: 'Events',
+    section: 'Media',
+    description: 'Events organised by FSLGA and its partners.',
+    categories: ['events', 'past-events'],
+  },
+  {
+    slug: 'press-releases',
+    title: 'Press Releases',
+    section: 'Media',
+    description: 'Official press releases from FSLGA.',
+    categories: ['press-releases'],
+    emptyMessage: 'No press releases have been published yet.',
+  },
+  {
+    slug: 'photos',
+    title: 'Photos',
+    section: 'Media',
+    description: 'Photo galleries from FSLGA programs and events.',
+    categories: ['photos'],
+    emptyMessage: 'No photo galleries have been published yet.',
+  },
+  {
+    slug: 'videos',
+    title: 'Videos',
+    section: 'Media',
+    description: 'Videos from FSLGA.',
+    categories: ['videos'],
+  },
+  {
+    slug: 'newsletter',
+    title: 'Newsletter',
+    description: 'FSLGA newsletters.',
+    categories: ['newsletters'],
+  },
+];
+
+export const getListing = (slug: string) => {
+  const listing = listings.find((l) => l.slug === slug);
+  if (!listing) throw new Error(`Unknown listing: ${slug}`);
+  return listing;
+};

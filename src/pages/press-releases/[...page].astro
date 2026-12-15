@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ListingPage from '@/components/ListingPage.astro';
+import { getListing } from '@/data/listings';
+import { PAGE_SIZE, postsIn } from '@/lib/posts';
+
+export const getStaticPaths = (({ paginate }) =>
+  paginate(postsIn(getListing('press-releases').categories), { pageSize: PAGE_SIZE })) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<ListingPage listing={getListing('press-releases')} page={page} />
