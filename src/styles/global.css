@@ -2,7 +2,7 @@
 
 /* FSLGA brand tokens (taken from the live WordPress/Elementor site) */
 @theme {
-  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", "Noto Sans Sinhala", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
 
   --color-primary: #4d0247; /* Elementor primary — deep purple */
   --color-brand: #6f0d67;   /* menu link purple */
