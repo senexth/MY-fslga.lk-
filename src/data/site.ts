@@ -9,7 +9,7 @@ export const site = {
   logo: '/images/logo/fslga-logo.png',
   contact: {
     address: '296/2C, Shanthi Mawatha, Colombo 06, Sri Lanka',
-    phones: ['+94 112 810 685', '+94 112 810 645'],
+    phones: ['+94 112 810 685', '+94 112 810 645', '+94 112 810 920'],
     email: 'info@fslga.lk',
   },
   social: [
