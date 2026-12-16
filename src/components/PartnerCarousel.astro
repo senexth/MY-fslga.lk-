@@ -1,0 +1,108 @@
+---
+import type { Partner } from '@/data/partners';
+
+/*
+ * Partner logo carousel as on the live Home page (Elementor image carousel):
+ * 4 logos at a time (2 on tablets, 1 on phones), moves one logo every 5 s,
+ * arrows inside, dots below, pauses on hover/focus. No autoplay when the
+ * visitor prefers reduced motion.
+ */
+interface Props {
+  partners: Partner[];
+}
+
+const { partners } = Astro.props;
+// The logos twice, so the track can loop round without a jump.
+const slides = [...partners, ...partners];
+const arrow = 'absolute top-1/2 z-10 -translate-y-1/2 p-2 text-[#c4c4c4] transition hover:text-ink';
+---
+
+<div class="partner-carousel relative" data-carousel data-count={partners.length} role="region" aria-roledescription="carousel" aria-label="Our partners">
+  <div class="overflow-hidden">
+    <ul class="flex transition-transform duration-500 ease-in-out" data-track>
+      {
+        slides.map((p, i) => (
+          <li class="flex shrink-0 basis-full items-center justify-center md:basis-1/2 desk:basis-1/4" aria-hidden={i >= partners.length ? 'true' : undefined}>
+            <img src={p.logo} alt={i < partners.length ? p.name : ''} width="150" height="150" loading="lazy" decoding="async" class="size-[150px] object-contain" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <button type="button" class={`${arrow} left-0`} aria-label="Previous partner" data-prev>
+    <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class={`${arrow} right-0`} aria-label="Next partner" data-next>
+    <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+  </button>
+
+  <div class="mt-[30px] flex justify-center gap-2.5" data-dots>
+    {
+      partners.map((p, i) => (
+        <button
+          type="button"
+          class="size-1.5 rounded-full bg-black opacity-20 transition-opacity aria-[current=true]:opacity-100"
+          aria-label={`Go to ${p.name}`}
+          aria-current={i === 0 ? 'true' : 'false'}
+          data-dot={i}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const count = Number(root.dataset.count);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let timer: number | undefined;
+
+    const perView = () => (innerWidth >= 1025 ? 4 : innerWidth >= 768 ? 2 : 1);
+
+    function go(to: number, animate = true) {
+      track.style.transition = animate && !reduceMotion ? '' : 'none';
+      index = to;
+      track.style.transform = `translateX(${(-100 / perView()) * index}%)`;
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === ((index % count) + count) % count)));
+    }
+
+    // After sliding onto the copy of the first logo, jump back to the real one.
+    track.addEventListener('transitionend', () => {
+      if (index >= count) go(index - count, false);
+    });
+
+    function next() {
+      go(index + 1);
+    }
+    function prev() {
+      if (index === 0) {
+        go(count, false);
+        void track.offsetWidth; // apply the jump before animating back
+      }
+      go(index - 1);
+    }
+
+    function start() {
+      if (reduceMotion) return;
+      stop();
+      timer = window.setInterval(next, 5000);
+    }
+    function stop() {
+      window.clearInterval(timer);
+    }
+
+    root.querySelector('[data-next]')!.addEventListener('click', next);
+    root.querySelector('[data-prev]')!.addEventListener('click', prev);
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    root.addEventListener('focusin', stop);
+    root.addEventListener('focusout', start);
+    window.addEventListener('resize', () => go(index, false));
+    start();
+  });
+</script>

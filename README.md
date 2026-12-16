@@ -43,13 +43,13 @@ src/
     contact-us.astro            Contact Us + contact form
     contact-us/thank-you.astro  Where the form lands without JavaScript (noindex)
     [slug].astro                One page per post, at its WordPress URL (/<slug>/)
-    <listing>/[...page].astro   Paginated listings: /events/, /events/2/, … (one folder per listing)
+    <listing>/index.astro       Listings as a timeline of every post (publications/[...page].astro: 4 per page)
     ongoing-programs/, completed-programs/, newsletter/   One page each, laid out as on WordPress
     404.astro                   Not-found page
     sitemap.xml.ts              /sitemap.xml, generated from the same data as the pages
   layouts/BaseLayout.astro      <head> (title, description, canonical, Open Graph), header, footer
-  components/                   Header, Footer, PageHero, PostCard, PostGrid, Pagination,
-                                ListingPage, ProgramsPage, PartnerGrid, SocialIcon
+  components/                   Header, Footer, PageHero, PostTimeline, ListingPage, ProgramsPage,
+                                PartnerCarousel, ContactDetails, ContactForm, SocialIcon
   data/
     site.ts                     Site name, logo, contact details, social links, main menu
     listings.ts                 Listing pages ↔ WordPress categories
@@ -96,7 +96,7 @@ Pages are built from that data at build time:
   the hand-built WordPress pages instead: posts grouped under each program, newsletter
   editions by year, in the same order (`src/lib/page-lists.ts`). To change them, edit those
   pages in WordPress and re-export. To add a listing, add an entry there and a
-  `src/pages/<slug>/[...page].astro` like the existing ones.
+  `src/pages/<slug>/index.astro` like the existing ones.
 - **Home / About Us** text is read from `pages.json` by `src/lib/home.ts` and `src/lib/about.ts`;
   the About Us build fails loudly if a section can't be found, rather than silently dropping it.
 - **Hand-maintained data** (not touched by the export): `src/data/site.ts`, `listings.ts`,

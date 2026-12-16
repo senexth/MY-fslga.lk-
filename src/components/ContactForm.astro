@@ -1,0 +1,143 @@
+---
+import { site } from '@/data/site';
+
+/*
+ * The contact form as on the live site (Ninja Forms: Name, Email, Message),
+ * sent through Web3Forms. Without JS it posts and lands on /contact-us/thank-you/;
+ * with JS it is sent with fetch and the result shows in place.
+ * Needs PUBLIC_WEB3FORMS_ACCESS_KEY; without it, an email link is shown instead.
+ */
+interface Props {
+  /** Unique prefix for field ids if the form appears more than once. */
+  id?: string;
+}
+
+const { id = 'cf' } = Astro.props;
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+const thankYouUrl = new URL('/contact-us/thank-you/', Astro.site ?? site.url).href;
+
+const label = 'mb-2.5 block text-lg font-bold leading-5 text-ink';
+const field =
+  'peer block w-full border border-[#c4c4c4] bg-[#f7f7f7] px-3 text-base text-ink transition focus:border-primary focus:bg-white focus:outline-none user-invalid:border-red-600 user-invalid:bg-red-50';
+const hint = 'mt-1.5 hidden text-sm text-red-700 peer-user-invalid:block';
+const req = '<span class="text-red-600" aria-hidden="true">*</span>';
+---
+
+{
+  accessKey ? (
+    <form action="https://api.web3forms.com/submit" method="POST" data-contact-form data-email={site.contact.email}>
+      <input type="hidden" name="access_key" value={accessKey} />
+      <input type="hidden" name="subject" value="New message from fslga.lk" />
+      <input type="hidden" name="from_name" value="fslga.lk contact form" />
+      <input type="hidden" name="redirect" value={thankYouUrl} data-redirect />
+      {/* Honeypot: people never see or tick it; bots that do are rejected by Web3Forms. */}
+      <input type="checkbox" name="botcheck" class="hidden" style="display: none" tabindex="-1" autocomplete="off" />
+
+      <p class="mb-2 font-medium">
+        Fields marked with an <span class="text-red-600" aria-hidden="true">*</span>
+        <span class="sr-only">asterisk</span> are required
+      </p>
+
+      <div class="space-y-6 px-[5px]">
+        <div>
+          <label for={`${id}-name`} class={label}>
+            Name <Fragment set:html={req} />
+          </label>
+          <input id={`${id}-name`} name="name" type="text" required autocomplete="name" maxlength="120" aria-describedby={`${id}-name-error`} class={`${field} h-[50px]`} />
+          <p id={`${id}-name-error`} class={hint}>Please enter your name.</p>
+        </div>
+        <div>
+          <label for={`${id}-email`} class={label}>
+            Email <Fragment set:html={req} />
+          </label>
+          <input id={`${id}-email`} name="email" type="email" required autocomplete="email" maxlength="200" aria-describedby={`${id}-email-error`} class={`${field} h-[50px]`} />
+          <p id={`${id}-email-error`} class={hint}>Please enter a valid email address, e.g. name@example.com.</p>
+        </div>
+        <div>
+          <label for={`${id}-message`} class={label}>
+            Message <Fragment set:html={req} />
+          </label>
+          <textarea id={`${id}-message`} name="message" required maxlength="5000" aria-describedby={`${id}-message-error`} class={`${field} h-[200px] resize-y py-2`} />
+          <p id={`${id}-message-error`} class={hint}>Please write your message.</p>
+        </div>
+        <div>
+          <button
+            type="submit"
+            class="inline-flex h-[50px] min-w-[130px] items-center justify-center gap-2 bg-primary px-5 text-base font-medium text-[#f7f7f7] transition hover:bg-brand disabled:cursor-wait disabled:opacity-70"
+            data-submit
+          >
+            <svg class="hidden size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-spinner>
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25" />
+              <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <span data-submit-label>Submit</span>
+          </button>
+        </div>
+        <div role="status" aria-live="polite" class="empty:hidden" data-form-status />
+      </div>
+    </form>
+  ) : (
+    <div class="border border-[#c4c4c4] bg-[#f7f7f7] p-6">
+      <p>The contact form isn't available at the moment. Please email us instead and we'll get back to you as soon as possible.</p>
+      <a
+        href={`mailto:${site.contact.email}?subject=${encodeURIComponent('Message from fslga.lk')}`}
+        class="mt-5 inline-flex h-[50px] items-center bg-primary px-5 text-base font-medium text-[#f7f7f7] transition hover:bg-brand"
+      >
+        Email {site.contact.email}
+      </a>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const buttonLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const spinner = form.querySelector<SVGElement>('[data-spinner]')!;
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+
+    const showStatus = (ok: boolean, message: string) => {
+      status.innerHTML = '';
+      const box = document.createElement('p');
+      box.className = ok
+        ? 'border border-accent bg-accent/15 px-4 py-3 font-medium text-primary'
+        : 'border border-red-300 bg-red-50 px-4 py-3 font-medium text-red-800';
+      box.textContent = message;
+      status.append(box);
+    };
+
+    const setSending = (sending: boolean) => {
+      button.disabled = sending;
+      spinner.classList.toggle('hidden', !sending);
+      buttonLabel.textContent = sending ? 'Sending…' : 'Submit';
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = Object.fromEntries(new FormData(form));
+      delete data.redirect; // only used for the no-JS POST
+
+      setSending(true);
+      status.innerHTML = '';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
+
+        form.reset();
+        showStatus(true, "Thank you! Your message has been sent. We'll get back to you as soon as possible.");
+      } catch (error) {
+        console.error('Contact form:', error);
+        showStatus(false, `Sorry, your message could not be sent. Please try again, or email us at ${form.dataset.email}.`);
+      } finally {
+        setSending(false);
+      }
+    });
+  });
+</script>

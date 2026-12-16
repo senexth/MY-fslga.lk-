@@ -7,8 +7,8 @@ export interface Listing {
   section?: string;
   description: string;
   categories: string[];
-  /** Cards for posts that are just a file link straight to the file. */
-  linkFiles?: boolean;
+  /** Posts per page, for the one paginated listing (Publications). Others show every post on one page. */
+  pageSize?: number;
   emptyMessage?: string;
   /**
    * The list is built by hand on the WordPress page of the same slug (see
@@ -39,8 +39,8 @@ export const listings: Listing[] = [
     title: 'Publications',
     section: 'Resources',
     description: 'Reports, plans, guidelines and other publications from FSLGA.',
-    categories: ['publications', 'downloads'],
-    linkFiles: true,
+    categories: ['publications'],
+    pageSize: 4,
   },
   {
     slug: 'events',

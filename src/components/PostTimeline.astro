@@ -1,0 +1,86 @@
+---
+import { fallbackImage, formatDate, postHref, postImage, postWords, type Post } from '@/lib/posts';
+import { responsiveImage } from '@/lib/images';
+
+/*
+ * Post timeline as on the live site (Essential Addons "Post Timeline"):
+ * two columns of photo tiles either side of a centre line, the title on the
+ * photo, excerpt + date on hover. On phones: one column, date in a bar below.
+ */
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length ? (
+    <ol class="timeline relative md:grid md:grid-cols-2" role="list">
+      {posts.map((post, i) => {
+        const side = i % 2 === 0 ? 'left' : 'right';
+        const image = postImage(post);
+        const img = responsiveImage(image?.url ?? fallbackImage, 300);
+        return (
+          <li class:list={['timeline-item group relative mb-5 md:mb-0 md:h-[380px] md:py-[30px]', side === 'left' ? 'md:pr-10' : 'md:pl-10']}>
+            {/* Centre line + bullet */}
+            <span
+              class:list={[
+                'absolute top-0 hidden h-full w-0.5 bg-[rgba(83,85,86,0.2)] md:block',
+                side === 'left' ? '-right-px' : '-left-px',
+              ]}
+              aria-hidden="true"
+            />
+            <span
+              class:list={[
+                'absolute z-10 hidden size-5 rounded-full border-[5px] border-white bg-[#9fa9af] shadow-[0_1px_0_1px_rgba(0,0,0,0.1)] md:block',
+                side === 'left' ? '-right-2.5 top-[60px]' : '-left-2.5 top-[300px]',
+              ]}
+              aria-hidden="true"
+            />
+            <a
+              href={postHref(post)}
+              class="relative block h-[250px] border-[7px] border-frame bg-[linear-gradient(45deg,#3f3f46_0%,#05abe0_100%)] shadow-[0_1px_3px_0_rgba(0,0,0,0.15)] md:h-[320px] md:border-8"
+            >
+              {/* Arrow towards the centre line */}
+              <span
+                class:list={[
+                  'absolute hidden size-0 border-[14.4px] border-transparent md:block',
+                  side === 'left' ? '-right-9 top-[17px] border-l-frame' : '-left-9 top-[257px] border-r-frame',
+                ]}
+                aria-hidden="true"
+              />
+              <img
+                src={img.src}
+                srcset={img.srcset}
+                sizes="(min-width: 768px) 530px, 100vw"
+                alt=""
+                loading={i < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="absolute inset-0 size-full object-cover opacity-60"
+              />
+              <span class="absolute inset-x-0 top-0 hidden opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:block">
+                <span class="mt-6 block p-[25px] text-[13px] leading-[1.6] text-white">{postWords(post, 10)}</span>
+              </span>
+              <h3 class="absolute inset-x-0 bottom-[46px] px-[25px] text-xs font-semibold capitalize leading-6 tracking-[1px] text-white md:bottom-auto md:top-[225px]">
+                {post.title}
+              </h3>
+              <time
+                datetime={post.date}
+                class:list={[
+                  'absolute inset-x-0 bottom-0 block bg-black/70 text-center text-[13px] uppercase leading-[38px] text-white',
+                  'md:inset-x-auto md:bottom-auto md:w-[100px] md:rounded-[20px] md:text-[10px] md:normal-case md:leading-[30px] md:opacity-0 md:transition-opacity md:duration-500 md:group-hover:opacity-100 md:group-focus-within:opacity-100',
+                  side === 'left' ? 'md:-right-[105px] md:top-[50px]' : 'md:-left-[107px] md:top-[290px]',
+                ]}
+              >
+                {formatDate(post.date)}
+              </time>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  ) : (
+    <p class="text-[11px]">No posts found.</p>
+  )
+}

@@ -26,12 +26,10 @@ export interface Category {
   count: number;
 }
 
-export const PAGE_SIZE = 12;
-
 /** Top-level URLs that are real pages, so no post may use them as a slug. */
 export const RESERVED_SLUGS = ['about-us', 'contact-us', ...listings.map((l) => l.slug)];
 
-/** Categories that say nothing about a post's topic (hidden in tags, ignored for "related"). */
+/** Categories that say nothing about a post's topic (ignored when telling posts apart). */
 const GENERIC_CATEGORIES = new Set(['featured', 'programs', 'media', 'news']);
 
 /** WordPress's sample post text: posts that still contain only this are placeholders, not content. */
@@ -129,6 +127,13 @@ export function postExcerpt(post: Post, max = 160) {
   return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')}…` : text;
 }
 
+/** The first `words` words of the post text + "...", as the live site's post widgets show them. */
+export function postWords(post: Post, words: number) {
+  const text = stripTags(post.content).replace(/\s+/g, ' ').trim();
+  const parts = text.split(' ');
+  return parts.length > words ? `${parts.slice(0, words).join(' ')}...` : text;
+}
+
 /** Featured image, else the first image in the content, else null. */
 export function postImage(post: Post): { url: string; alt: string } | null {
   if (post.featuredImage?.url) return { url: post.featuredImage.url, alt: post.featuredImage.alt || post.title };
@@ -136,32 +141,9 @@ export function postImage(post: Post): { url: string; alt: string } | null {
   return match ? { url: match[1], alt: post.title } : null;
 }
 
-/** If a post is just a file (a PDF with a line of text), return the file URL. */
-export function postFile(post: Post): string | null {
-  const file = post.content.match(/href="([^"]+\.pdf)"/i)?.[1];
-  if (!file) return null;
-  return stripTags(post.content).replace(/\bDownload\b/g, '').length < 250 ? file : null;
-}
-
-/** Category tags worth showing, with a link when a listing page covers them. */
-export function postTags(post: Post) {
-  return post.categories
-    .filter((c) => !GENERIC_CATEGORIES.has(c))
-    .map((c) => ({
-      slug: c,
-      name: categoryName(c),
-      href: listings.find((l) => l.categories.includes(c)) ? `/${listings.find((l) => l.categories.includes(c))!.slug}/` : undefined,
-    }));
-}
-
-/** The listing page a post mainly belongs to (for breadcrumbs). */
+/** The listing page a post mainly belongs to. */
 export const primaryListing = (post: Post): Listing | undefined =>
   listings.find((l) => l.categories.some((c) => post.categories.includes(c)));
-
-export function relatedPosts(post: Post, count = 3) {
-  const topics = post.categories.filter((c) => !GENERIC_CATEGORIES.has(c));
-  return posts.filter((p) => p.id !== post.id && p.categories.some((c) => topics.includes(c))).slice(0, count);
-}
 
 /** Fail the build if a post slug would collide with a real page. */
 export function assertNoSlugClashes() {

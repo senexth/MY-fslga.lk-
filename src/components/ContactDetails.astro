@@ -1,0 +1,35 @@
+---
+import { site } from '@/data/site';
+
+/** The contact text block from the live site's Home "Reach To Us" and Contact Us pages. */
+interface Props {
+  /** How many phone numbers to list (Home shows 2, Contact Us shows 3). */
+  phones?: number;
+  class?: string;
+}
+
+const { phones = site.contact.phones.length, class: className } = Astro.props;
+// The live site writes them as "+(94) 112810685, 112810645".
+const numbers = site.contact.phones.slice(0, phones).map((p) => p.replace(/^\+94\s*/, '').replace(/\s+/g, ''));
+---
+
+<div class:list={['text-muted [&_p]:mb-6', className]}>
+  <p>
+    Please feel free to send us your inquiries, we will make sure to contact you as soon as possible. If not please leave your
+    email so we can reply you back.
+  </p>
+  <p><b>Address:</b> {site.contact.address}</p>
+  <p>
+    <b>&nbsp;Phone/Fax</b><i
+      >: +(94) {
+        numbers.map((n, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={`tel:+94${n.replace(/^0/, '')}`} class="hover:text-primary">{n}</a>
+          </>
+        ))
+      }</i
+    >
+  </p>
+  <p><b>&nbsp;Email:</b> <a href={`mailto:${site.contact.email}`} class="hover:text-primary">{site.contact.email}</a></p>
+</div>

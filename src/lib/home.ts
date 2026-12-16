@@ -42,3 +42,18 @@ export const heroImage = {
   height: 777,
 };
 
+
+/**
+ * The "Upcoming Events" background slideshow on the live home page (Elementor
+ * column slideshow, 5 s per slide), in its order. Set in Elementor's settings,
+ * not in the page HTML, so it isn't part of the export: update this list (and
+ * the files in public/images) if the slides change on WordPress.
+ */
+export const eventSlides = [
+  '/images/2022/07/slider3.jpg',
+  '/images/2026/04/homepage-image.png',
+  '/images/2026/12/add-to-display-scaled.jpeg',
+  '/images/2026/12/add_to_display.jpg',
+  '/images/2026/12/add_to_display-1-scaled.jpg',
+  '/images/2026/12/add_to_display-2.jpg',
+];

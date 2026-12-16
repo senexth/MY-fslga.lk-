@@ -1,18 +1,17 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from './PageHero.astro';
-import PostGrid from './PostGrid.astro';
+import PostTimeline from './PostTimeline.astro';
 import type { Listing } from '@/data/listings';
 import { programGroups } from '@/lib/page-lists';
 
-/** A programs page: one section per program, in the order of the WordPress page. */
+/** A programs page as on the live site: a heading per program, each followed by its posts in a timeline. */
 interface Props {
   listing: Listing;
 }
 
 const { listing } = Astro.props;
 const groups = programGroups(listing.slug);
-const crumbs = [...(listing.section ? [{ label: listing.section }] : []), { label: listing.title }];
 const anchor = (title: string) =>
   title
     .toLowerCase()
@@ -22,15 +21,15 @@ const anchor = (title: string) =>
 ---
 
 <BaseLayout title={listing.title} description={listing.description}>
-  <PageHero title={listing.title} crumbs={crumbs} subtitle={listing.description} />
-  <div class="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+  <PageHero title={listing.title} />
+  <div class="bg-white px-[35px] pb-[50px] pt-[50px]">
     {
       groups.map((group) => (
-        <section id={anchor(group.title)} class="scroll-mt-28" aria-labelledby={`${anchor(group.title)}-title`}>
-          <h2 id={`${anchor(group.title)}-title`} class="mb-6 border-l-4 border-brand pl-4 text-2xl font-bold text-primary sm:text-3xl">
+        <section id={anchor(group.title)} aria-labelledby={`${anchor(group.title)}-title`}>
+          <h2 id={`${anchor(group.title)}-title`} class="section-title">
             {group.title}
           </h2>
-          <PostGrid posts={group.posts} />
+          <PostTimeline posts={group.posts} />
         </section>
       ))
     }
