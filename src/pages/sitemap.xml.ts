@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
 import rawPages from '@/data/pages.json';
 import { listings } from '@/data/listings';
+import { newsletterYears, programGroups } from '@/lib/page-lists';
 import { PAGE_SIZE, postHref, posts, postsIn } from '@/lib/posts';
 
 /**
  * sitemap.xml, built from the same data as the pages: home, About Us,
- * Contact Us, every listing page (with /2/, /3/…) and every post.
+ * Contact Us, every listing page (with /2/, /3/…; page-built lists are one page) and every post.
  * 404 and the contact thank-you page are left out on purpose (noindex).
  */
 
@@ -29,6 +30,13 @@ export const GET: APIRoute = ({ site }) => {
   ];
 
   for (const listing of listings) {
+    if (listing.fromPage) {
+      const items = listing.slug === 'newsletter'
+        ? newsletterYears().flatMap((y) => y.editions.map((e) => e.post))
+        : programGroups(listing.slug).flatMap((g) => g.posts);
+      entries.push({ path: `/${listing.slug}/`, lastmod: newest([pageModified(listing.slug), ...items.map((p) => p.modified)]) });
+      continue;
+    }
     const items = postsIn(listing.categories);
     const lastPage = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
     for (let n = 1; n <= lastPage; n++) {

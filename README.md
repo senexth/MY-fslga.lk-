@@ -44,11 +44,12 @@ src/
     contact-us/thank-you.astro  Where the form lands without JavaScript (noindex)
     [slug].astro                One page per post, at its WordPress URL (/<slug>/)
     <listing>/[...page].astro   Paginated listings: /events/, /events/2/, … (one folder per listing)
+    ongoing-programs/, completed-programs/, newsletter/   One page each, laid out as on WordPress
     404.astro                   Not-found page
     sitemap.xml.ts              /sitemap.xml, generated from the same data as the pages
   layouts/BaseLayout.astro      <head> (title, description, canonical, Open Graph), header, footer
   components/                   Header, Footer, PageHero, PostCard, PostGrid, Pagination,
-                                ListingPage, PartnerGrid, SocialIcon
+                                ListingPage, ProgramsPage, PartnerGrid, SocialIcon
   data/
     site.ts                     Site name, logo, contact details, social links, main menu
     listings.ts                 Listing pages ↔ WordPress categories
@@ -61,6 +62,7 @@ src/
     posts.ts                    Post helpers: postsIn, postImage, postExcerpt, postContent, postMeta…
     images.ts                   Picks WordPress's resized copies of an upload for srcset
     home.ts / about.ts          Read the Home / About Us text out of pages.json
+    page-lists.ts               Program groups and newsletter editions, read from the WordPress pages
   styles/global.css             Tailwind entry, brand tokens, .wp-content (styles for post HTML)
   env.d.ts                      Types for environment variables
 public/
@@ -88,8 +90,12 @@ Pages are built from that data at build time:
 - **Posts** render at `/<slug>/`. Their WordPress HTML is cleaned up by `postContent()` in
   `src/lib/posts.ts` (lazy-loading, empty tags removed, srcsets added…) and styled by `.wp-content`.
   WordPress's sample "Welcome to WordPress" posts are skipped.
-- **Listing pages** (Events, Publications, Programs…) show the posts of the categories set
-  in `src/data/listings.ts`, 12 per page. To add a listing, add an entry there and a
+- **Listing pages** (Events, Publications, Videos…) show the posts of the categories set
+  in `src/data/listings.ts`, 12 per page.
+- **Ongoing / Completed Programs and Newsletter** (`fromPage: true` in `listings.ts`) follow
+  the hand-built WordPress pages instead: posts grouped under each program, newsletter
+  editions by year, in the same order (`src/lib/page-lists.ts`). To change them, edit those
+  pages in WordPress and re-export. To add a listing, add an entry there and a
   `src/pages/<slug>/[...page].astro` like the existing ones.
 - **Home / About Us** text is read from `pages.json` by `src/lib/home.ts` and `src/lib/about.ts`;
   the About Us build fails loudly if a section can't be found, rather than silently dropping it.

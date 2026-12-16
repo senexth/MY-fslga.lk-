@@ -28,8 +28,9 @@ Use the Tailwind classes `text-primary`, `bg-brand`, `text-ink`, `bg-surface`, e
 - `src/lib/posts.ts` — helpers: `posts`, `postsIn(cats)`, `postImage`, `postExcerpt`, `postHref`, `formatDate`, `postContent` (cleans WordPress HTML), `postMeta` (unique title/description)…
 - `src/lib/images.ts` — `responsiveImage(url, minWidth)`: WordPress's resized copies as `src` + `srcset` (originals are often multi-MB)
 - `src/lib/home.ts` / `about.ts` — Home / About Us text read from `pages.json`
+- `src/lib/page-lists.ts` — program groups (Ongoing/Completed Programs) and newsletter editions, read from the WordPress pages (`fromPage` listings: one page, WordPress order, no pagination)
 - `src/layouts/BaseLayout.astro` — wrap every page; props `title`, `description`, `image`, `noindex`; `slot="head"` for extra head tags
-- `src/components/` — Header, Footer, PageHero (banner + breadcrumb), PostCard, PostGrid, Pagination, ListingPage, PartnerGrid, SocialIcon
+- `src/components/` — Header, Footer, PageHero (banner + breadcrumb), PostCard, PostGrid, Pagination, ListingPage, ProgramsPage, PartnerGrid, SocialIcon
 - `src/pages/[slug].astro` — one page per post at the WordPress URL; listing pages in `src/pages/<slug>/[...page].astro`; also `about-us.astro`, `contact-us.astro` (Web3Forms, `PUBLIC_WEB3FORMS_ACCESS_KEY`), `404.astro`, `sitemap.xml.ts`
 - `public/images/YYYY/MM/…` and `public/files/…` — media from wp-content/uploads (paths in JSON already point here)
 - `public/images/logo/fslga-logo.png` — site logo

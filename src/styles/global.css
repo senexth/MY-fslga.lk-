@@ -13,12 +13,12 @@
 
 @layer components {
   .nav-link {
-    @apply relative rounded-md px-3 py-2 text-base font-semibold text-brand transition-colors hover:text-primary;
+    @apply relative whitespace-nowrap rounded-md px-2 py-2 text-[15px] font-semibold text-brand transition-colors hover:text-primary xl:px-3 xl:text-base;
   }
 
   .nav-link::after {
     content: "";
-    @apply absolute inset-x-3 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-primary transition-transform;
+    @apply absolute inset-x-2 -bottom-0.5 xl:inset-x-3 h-0.5 origin-left scale-x-0 bg-primary transition-transform;
   }
 
   .nav-link:hover::after,

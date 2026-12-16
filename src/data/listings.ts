@@ -10,6 +10,11 @@ export interface Listing {
   /** Cards for posts that are just a file link straight to the file. */
   linkFiles?: boolean;
   emptyMessage?: string;
+  /**
+   * The list is built by hand on the WordPress page of the same slug (see
+   * src/lib/page-lists.ts): one page, in that order, no pagination.
+   */
+  fromPage?: boolean;
 }
 
 export const listings: Listing[] = [
@@ -19,6 +24,7 @@ export const listings: Listing[] = [
     section: 'Programs',
     description: 'Programs FSLGA is currently running with local authorities and partners across Sri Lanka.',
     categories: ['ongoing-programs'],
+    fromPage: true,
   },
   {
     slug: 'completed-programs',
@@ -26,6 +32,7 @@ export const listings: Listing[] = [
     section: 'Programs',
     description: 'Programs FSLGA has completed with local authorities and partners.',
     categories: ['completed-programs'],
+    fromPage: true,
   },
   {
     slug: 'publications',
@@ -68,8 +75,9 @@ export const listings: Listing[] = [
   {
     slug: 'newsletter',
     title: 'Newsletter',
-    description: 'FSLGA newsletters.',
+    description: 'Stay informed about FSLGA’s latest programmes, initiatives and activities.',
     categories: ['newsletters'],
+    fromPage: true,
   },
 ];
 

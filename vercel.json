@@ -21,6 +21,11 @@
       "permanent": true
     },
     {
+      "source": "/fslga-newsletter-october-2026",
+      "destination": "/slga-newsletter-october-2026/",
+      "permanent": true
+    },
+    {
       "source": "/category/:parent*/:slug(acted|completed-programs|sprit|sscsl)",
       "destination": "/completed-programs/",
       "permanent": true
